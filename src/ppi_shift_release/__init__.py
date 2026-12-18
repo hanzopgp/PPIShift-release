@@ -1,4 +1,4 @@
-"""Minimal, self-contained benchmark interface for the anonymous release.
+"""Minimal, self-contained benchmark interface for the PPIShift release.
 
 This package deliberately does not import the private research codebase.  It
 implements only what an external researcher needs to load the frozen panels,

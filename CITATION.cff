@@ -1,8 +1,16 @@
 cff-version: 1.2.0
 message: "Cite the associated paper and source datasets in NOTICE.md."
-title: "Constructed Negatives Shape the Evaluation of Sequence-Based Protein-Protein Interaction Models: anonymous resources"
+title: "Constructed Negatives Shape the Evaluation of Sequence-Based Protein-Protein Interaction Models"
 type: software
 authors:
-  - name: "Anonymous Authors"
-version: "submission-1"
+  - family-names: Durand
+    given-names: Enzo
+  - family-names: Grudinin
+    given-names: Sergei
+  - family-names: Durand
+    given-names: Béatrice
+  - family-names: Laine
+    given-names: Élodie
+version: "1.0.0"
 license: MIT
+repository-code: "https://github.com/hanzopgp/PPIShift-release"

@@ -563,11 +563,9 @@ def main(argv: list[str] | None = None) -> int:
     if not spec_path.exists():
         raise SystemExit(f"missing figure spec: {spec_path}")
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
-    # Regenerated figures are written outside ``figures/`` on purpose.  The
-    # shipped ``figures/`` tree is covered by ``manifests/INTEGRITY.json``, and a
-    # redraw is not byte-identical across matplotlib versions and platforms.
-    # Writing into the shipped tree would make a second ``reproduce.py --all``
-    # fail its own integrity check.
+    # Regenerated figures are written outside ``figures/`` on purpose.  A redraw
+    # is not byte-identical across matplotlib versions and platforms, so writing
+    # into the shipped tree would replace the released artwork.
     output = args.output or (args.root / "results/figures_regenerated")
     output.mkdir(parents=True, exist_ok=True)
 

@@ -62,7 +62,6 @@ def main(argv: list[str] | None = None) -> int:
     for relative in (
         "data/manifests/panel_manifest.json",
         "data/sequence_registry/sequences.fasta.gz",
-        "manifests/INTEGRITY.json",
     ):
         if not (args.root / relative).exists():
             problems.append(f"missing release asset: {relative}")

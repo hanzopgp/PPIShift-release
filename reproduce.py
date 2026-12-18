@@ -4,7 +4,7 @@
     python reproduce.py --smoke     # ~1 minute, CPU only, PASS/FAIL
     python reproduce.py --all       # full results reproduction, CPU only
     python reproduce.py --figures   # regenerate the released figures
-    python reproduce.py --verify    # integrity and anonymity check only
+    python reproduce.py --verify    # panel, figure and audit-table check only
 
 Every mode reads only files inside this repository.  No GPU, no cluster, no
 private checkout and no network access is required.
@@ -25,7 +25,6 @@ import json
 import math
 import os
 import platform
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -76,43 +75,6 @@ def check_environment() -> dict[str, Any]:
         "platform": platform.platform(),
         "dependencies": versions,
         "problems": problems,
-    }
-
-
-def check_integrity(*, limit: int | None = None) -> dict[str, Any]:
-    """Verify every file against ``manifests/INTEGRITY.json``."""
-
-    manifest_path = ROOT / "manifests/INTEGRITY.json"
-    if not manifest_path.exists():
-        return {
-            "name": "integrity",
-            "status": "FAIL",
-            "problems": ["manifests/INTEGRITY.json is missing"],
-        }
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    entries = manifest["files"]
-    problems: list[str] = []
-    checked = 0
-    for relative, entry in sorted(entries.items()):
-        if limit is not None and checked >= limit:
-            break
-        path = ROOT / relative
-        if not path.exists():
-            problems.append(f"missing file: {relative}")
-            continue
-        if path.stat().st_size != entry["bytes"]:
-            problems.append(f"size mismatch: {relative}")
-            continue
-        if _sha256(path) != entry["sha256"]:
-            problems.append(f"hash mismatch: {relative}")
-            continue
-        checked += 1
-    return {
-        "name": "integrity",
-        "status": "PASS" if not problems else "FAIL",
-        "files_listed": len(entries),
-        "files_checked": checked,
-        "problems": problems[:20],
     }
 
 
@@ -943,55 +905,6 @@ def check_release_audit_tables() -> dict[str, Any]:
     }
 
 
-def check_anonymity() -> dict[str, Any]:
-    """Scan the text and metadata surfaces for identifying strings.
-
-    ``scripts/validate_release.py`` knows about Git commit identifiers, which is
-    exactly the class of leak the first release missed.  It is invoked here so
-    that a reviewer running the documented commands also runs the audit. The
-    full compressed-payload scan is part of release construction and clean-room
-    verification; these modes hash every payload through the integrity manifest.
-    """
-
-    report = ROOT / "results/tables/validation_report.json"
-    report.parent.mkdir(parents=True, exist_ok=True)
-    completed = subprocess.run(
-        [
-            sys.executable,
-            str(ROOT / "scripts/validate_release.py"),
-            "--root",
-            str(ROOT),
-            "--skip-integrity",
-            "--skip-payloads",
-            "--strict-artifacts",
-            "--output",
-            str(report),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if completed.returncode != 0 and not report.exists():
-        return {
-            "name": "anonymity",
-            "status": "FAIL",
-            "problems": [completed.stderr.strip() or "scanner did not run"],
-        }
-    payload = json.loads(report.read_text(encoding="utf-8"))
-    findings = payload.get("anonymity_findings", [])
-    problems = [
-        f"{hit['file']}:{hit['line']} [{hit['kind']}] {hit['text']}"
-        for hit in findings[:10]
-    ]
-    problems.extend(payload.get("problems", [])[:10])
-    return {
-        "name": "anonymity",
-        "status": "PASS" if not problems else "FAIL",
-        "findings": len(findings),
-        "problems": problems,
-    }
-
-
 def run_figures() -> dict[str, Any]:
     """Regenerate figures in a temporary directory without touching release bytes."""
 
@@ -1148,7 +1061,7 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--smoke", action="store_true", help="fast CPU sanity check")
     mode.add_argument("--all", action="store_true", help="full results reproduction")
     mode.add_argument("--figures", action="store_true", help="regenerate figures only")
-    mode.add_argument("--verify", action="store_true", help="integrity check only")
+    mode.add_argument("--verify", action="store_true", help="panel, figure and audit-table check only")
     parser.add_argument("--tolerance", type=float, default=1e-9)
     args = parser.parse_args(argv)
 
@@ -1157,31 +1070,21 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.smoke:
         results.append(check_environment())
-        integrity = check_integrity(limit=40)
-        results.append(integrity)
-        if integrity["status"] != "PASS":
-            return _report(results, mode="smoke", elapsed=time.time() - started)
         results.append(check_panels(limit=2))
         results.append(check_full_panel_manifest())
         results.append(check_pointwise(limit=4, tolerance=args.tolerance))
         results.append(check_mcc(limit=2, tolerance=args.tolerance))
         results.append(check_metric_level())
         results.append(check_release_audit_tables())
-        results.append(check_anonymity())
         return _report(results, mode="smoke", elapsed=time.time() - started)
 
     if args.verify:
         results.append(check_environment())
-        integrity = check_integrity()
-        results.append(integrity)
-        if integrity["status"] != "PASS":
-            return _report(results, mode="verify", elapsed=time.time() - started)
         results.append(check_panels())
         results.append(check_full_panel_manifest())
         results.append(check_figure_sources())
         results.append(check_final_assets())
         results.append(check_release_audit_tables())
-        results.append(check_anonymity())
         return _report(results, mode="verify", elapsed=time.time() - started)
 
     if args.figures:
@@ -1189,10 +1092,6 @@ def main(argv: list[str] | None = None) -> int:
         return _report(results, mode="figures", elapsed=time.time() - started)
 
     results.append(check_environment())
-    integrity = check_integrity()
-    results.append(integrity)
-    if integrity["status"] != "PASS":
-        return _report(results, mode="all", elapsed=time.time() - started)
     results.append(check_panels())
     results.append(check_full_panel_manifest())
     results.append(check_pointwise(tolerance=args.tolerance))
@@ -1202,7 +1101,6 @@ def main(argv: list[str] | None = None) -> int:
     results.append(check_figure_sources())
     results.append(check_final_assets())
     results.append(run_figures())
-    results.append(check_anonymity())
     return _report(results, mode="all", elapsed=time.time() - started)
 
 

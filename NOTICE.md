@@ -1,6 +1,6 @@
 # License scope and source attribution
 
-Access date for the primary terms below: **2026-11-13**. These notices document existing source licenses, not newly obtained permission. Anonymous Authors license their code under MIT and their original documentation, computed statistics, scores and scientific figures under CC BY 4.0. Upstream rights remain with the cited owners. No upstream software is relicensed by citation.
+Access date for the primary terms below: **2026-11-13**. These notices document existing source licenses, not newly obtained permission. The authors license their code under MIT and their original documentation, computed statistics, scores and scientific figures under CC BY 4.0. Upstream rights remain with the cited owners. No upstream software is relicensed by citation.
 
 | Source | Version and supplied use | Primary terms |
 |---|---|---|
@@ -16,4 +16,4 @@ Access date for the primary terms below: **2026-11-13**. These notices document 
 
 The distributed statistics are author computations, not redistributions of source interaction databases. No evidence was found that the cited terms prohibit their publication. Missing exact source versions limit reconstruction; they do not automatically block release of original aggregate research results. The private decision ledger is deliberately outside this repository.
 
-Modifications to Gold/UniProt: length eligibility filtering, synthetic negative generation, frozen endpoint-shift evaluation, sequence normalization/rekeying, metadata stripping and compression. Row multiplicity and original evaluation labels are preserved. All source attribution is retained; anonymity is not a reason to remove third-party credit.
+Modifications to Gold/UniProt: length eligibility filtering, synthetic negative generation, frozen endpoint-shift evaluation, sequence normalization/rekeying, metadata stripping and compression. Row multiplicity and original evaluation labels are preserved. All source attribution is retained.

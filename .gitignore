@@ -7,8 +7,7 @@ __pycache__/
 .mypy_cache/
 .ipynb_checkpoints/
 
-# Outputs written by running the package.  These are not distributed inputs and
-# are deliberately excluded from manifests/INTEGRITY.json.
+# Outputs written by running the package.  These are not distributed inputs.
 results/figures_regenerated/
 results/tables/reproduction_report.json
 

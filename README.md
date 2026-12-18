@@ -1,6 +1,8 @@
-# Anonymous Reproducibility Release
+# PPIShift
 
-Code, frozen negative-construction panels, saved prediction tables, and verification scripts for **Constructed Negatives Shape the Evaluation of Sequence-Based Protein–Protein Interaction Models** (ICLR 2027 submission).
+Code, frozen negative-construction panels, saved prediction tables, and verification scripts for **Constructed Negatives Shape the Evaluation of Sequence-Based Protein–Protein Interaction Models** (ICLR 2027).
+
+Enzo Durand, Sergei Grudinin, Béatrice Durand, Élodie Laine
 
 ## What this benchmark investigates
 
@@ -8,15 +10,15 @@ Sequence-based protein–protein interaction (PPI) models are commonly trained a
 
 ## Repository and archive layout
 
-Because the full compressed panel and per-pair prediction payload is ~2.37 GB, the release is split across the Git repository (core code, configs, summary tables, figures, and manifests — matching `anonymous_submission_core.zip`) and two <= 2 GiB frozen data archives attached to the `v1.0-iclr2027` GitHub Release:
+Because the full compressed panel and per-pair prediction payload is ~2.37 GB, the release is split across the Git repository (core code, configs, summary tables, figures, and manifests) and two <= 2 GiB frozen data archives attached to the `v1.0.0` GitHub Release:
 
-- **Core repository (`anonymous_submission_core.zip`, 210 files; 208 verified by `manifests/CORE_INTEGRITY.json`):**
+- **Core repository (this Git repository, 210 files):**
   - `src/ppi_shift/`, `src/ppi_shift_release/`: negative-environment samplers, panel/prediction joiners, metric evaluation, and model interface definitions (`dscript_esm2`, `frozen_esm2_mlp`, `rapppid`).
-  - `scripts/`, `reproduce.py`: CPU verification, integrity/anonymity checks, paired bootstrap (`reproduce_bootstrap.py`), new-model evaluation (`evaluate_predictions.py`), and supported figure redraws.
+  - `scripts/`, `reproduce.py`: CPU verification, paired bootstrap (`reproduce_bootstrap.py`), new-model evaluation (`evaluate_predictions.py`), and supported figure redraws.
   - `configs/`: historical YAML config snapshots (`e003_512.yaml`, `e005_1024.yaml`, `fully_random_1024.yaml`) and bootstrap replicate manifests (`configs/bootstrap/`).
   - `results/tables/`, `results/metric_level/`, `results/additional/`, `results/convergence/`: frozen summary tables, 864 thresholded MCC/F1/BA rows, 144 validation-selected thresholds, 144 matched 512-vs-1024 paired bootstrap intervals, 864 Vidal stratum rows, 96 Fully Random seed rows, and audit tables.
   - `figures/R2/`, `figures/convergence/`: all 22 final-manuscript PDFs (5 main figures, 17 appendix figures — with pooled-ESM as Main Figure 5 and replication as Appendix Figure 15), 3 superseded R2 PDFs marked `status=historical` in `manifests/R2_FIGURES.csv`, and 11 convergence diagnostic PDFs (with `.png` and `.source.csv`).
-  - `manifests/`, `docs/`, `tests/`: SHA-256 integrity manifests, 114-checkpoint inventory (`CHECKPOINT_INVENTORY.csv`), dataset/limitation/provenance docs, and 40 CPU tests.
+  - `manifests/`, `docs/`, `tests/`: 114-checkpoint inventory (`CHECKPOINT_INVENTORY.csv`), dataset/limitation/provenance docs, and 40 CPU tests.
 - **Data archives (`anonymous_submission_data_part01.zip` + `anonymous_submission_data_part02.zip`, 1,471 files):**
   - `data/frozen_panels/`: all 44 frozen Gold-based train/validation/test `.csv.gz` pair lists (`E003_corrected_replay`, `E005_core`, `E005_primary`, `RBT_fully_random`).
   - `data/sequence_registry/sequences.fasta.gz`: 18,622 panel sequence headers (17,981 unique normalized sequences).
@@ -29,16 +31,16 @@ Because the full compressed panel and per-pair prediction payload is ~2.37 GB, t
 
 ## Cloning and merging the data archives
 
-Both data archives unpack every entry under the top-level directory `anonymous_submission_repo/`. If you clone with the default repository directory name (`constructed-negatives-ppi-eval`) and unzip into its parent directory, the data will land in a sibling `anonymous_submission_repo/` folder instead of merging with the code. Clone directly into `anonymous_submission_repo` so the code and both data archives share the same root:
+Both data archives unpack every entry under the top-level directory `anonymous_submission_repo/`. That directory name is retained from the frozen submission so the archives stay byte-identical to the reviewed release. If you clone with the default repository directory name (`PPIShift`) and unzip into its parent directory, the data will land in a sibling `anonymous_submission_repo/` folder instead of merging with the code. Clone directly into `anonymous_submission_repo` so the code and both data archives share the same root:
 
 **Linux / macOS (Bash):**
 
 ```bash
-git clone https://github.com/iclr2027revised/constructed-negatives-ppi-eval.git anonymous_submission_repo
-curl -fsSLO https://github.com/iclr2027revised/constructed-negatives-ppi-eval/releases/download/v1.0-iclr2027/anonymous_submission_data_part01.zip
-curl -fsSLO https://github.com/iclr2027revised/constructed-negatives-ppi-eval/releases/download/v1.0-iclr2027/anonymous_submission_data_part01.zip.sha256
-curl -fsSLO https://github.com/iclr2027revised/constructed-negatives-ppi-eval/releases/download/v1.0-iclr2027/anonymous_submission_data_part02.zip
-curl -fsSLO https://github.com/iclr2027revised/constructed-negatives-ppi-eval/releases/download/v1.0-iclr2027/anonymous_submission_data_part02.zip.sha256
+git clone https://github.com/hanzopgp/PPIShift-release.git anonymous_submission_repo
+curl -fsSLO https://github.com/hanzopgp/PPIShift-release/releases/download/v1.0.0/anonymous_submission_data_part01.zip
+curl -fsSLO https://github.com/hanzopgp/PPIShift-release/releases/download/v1.0.0/anonymous_submission_data_part01.zip.sha256
+curl -fsSLO https://github.com/hanzopgp/PPIShift-release/releases/download/v1.0.0/anonymous_submission_data_part02.zip
+curl -fsSLO https://github.com/hanzopgp/PPIShift-release/releases/download/v1.0.0/anonymous_submission_data_part02.zip.sha256
 sha256sum -c anonymous_submission_data_part01.zip.sha256 anonymous_submission_data_part02.zip.sha256
 unzip -q -o anonymous_submission_data_part01.zip
 unzip -q -o anonymous_submission_data_part02.zip
@@ -48,8 +50,8 @@ cd anonymous_submission_repo
 **Windows (PowerShell):**
 
 ```powershell
-git clone https://github.com/iclr2027revised/constructed-negatives-ppi-eval.git anonymous_submission_repo
-$base = "https://github.com/iclr2027revised/constructed-negatives-ppi-eval/releases/download/v1.0-iclr2027"
+git clone https://github.com/hanzopgp/PPIShift-release.git anonymous_submission_repo
+$base = "https://github.com/hanzopgp/PPIShift-release/releases/download/v1.0.0"
 foreach ($f in @(
     "anonymous_submission_data_part01.zip",
     "anonymous_submission_data_part01.zip.sha256",
@@ -65,7 +67,7 @@ foreach ($z in @("anonymous_submission_data_part01.zip", "anonymous_submission_d
 Set-Location anonymous_submission_repo
 ```
 
-Alternatively, extract `anonymous_submission_core.zip`, `anonymous_submission_data_part01.zip`, and `anonymous_submission_data_part02.zip` into the same parent directory (`anonymous_submission_repo/`). If you already cloned into `constructed-negatives-ppi-eval/`, rename it to `anonymous_submission_repo` (or strip the leading `anonymous_submission_repo/` component when extracting into the checkout). See `manifests/ASSET_FILES.json` for payload hashes.
+Alternatively, extract `anonymous_submission_data_part01.zip` and `anonymous_submission_data_part02.zip` into the same parent directory (`anonymous_submission_repo/`). If you already cloned into `PPIShift/`, rename it to `anonymous_submission_repo` (or strip the leading `anonymous_submission_repo/` component when extracting into the checkout). See `manifests/ASSET_FILES.json` for payload hashes.
 
 ## Installation (CPU, Python 3.11)
 
@@ -108,10 +110,10 @@ python scripts/plot_figure6.py
 ```
 
 What each check verifies:
-- `reproduce.py --verify`: SHA-256 integrity of all 1,680 tracked files (`manifests/INTEGRITY.json`), all 44 panel files, sequence-registry hashes, 22 final + 3 historical manuscript artwork hashes (`verify_final.py`), and generic anonymity patterns.
+- `reproduce.py --verify`: all 44 panel files, sequence-registry hashes, 22 final + 3 historical manuscript artwork hashes (`verify_final.py`), and the release audit tables.
 - `reproduce.py --smoke`: fast CPU subset verification (sampled panels, pointwise cells, MCC cells, and 56 metric-level claims).
-- `reproduce.py --all`: full CPU recomputation of all 1,296 Gold pointwise cells, 864 validation-thresholded MCC cells, 56 frozen-table claims, 11 audit tables, 22 current + 3 historical manuscript artwork hashes, supported figure redraws (`results/figures_regenerated/`), and anonymity checks.
-- `pytest tests/ -q -p no:cacheprovider`: 40 unit and package-contract tests (integrity, panel/sampler determinism, metric conventions, model interfaces, evaluation defaults, and final assets).
+- `reproduce.py --all`: full CPU recomputation of all 1,296 Gold pointwise cells, 864 validation-thresholded MCC cells, 56 frozen-table claims, 11 audit tables, 22 current + 3 historical manuscript artwork hashes, and supported figure redraws (`results/figures_regenerated/`).
+- `pytest tests/ -q -p no:cacheprovider`: 34 unit and package-contract tests (panel/sampler determinism, metric conventions, model interfaces, evaluation defaults, and final assets).
 - `scripts/verify_additional.py --scores`: prediction-level verification of all 96/96 Fully Random files (72 Gold + 24 external), 432 `E005_core` Gold cells, 432 `E003` corrected-512 shuffled cells, 1,152 external cells, 864 paired common-512 cells, and 72 `E005_core` validation columns.
 - `scripts/reproduce_bootstrap.py --reproduce-matched-144 --workers 4`: deterministic 2,000-replicate paired bootstrap recomputation of all 144 matched 512-vs-1024 intervals in `results/additional/MATCHED_ALL_144_INTERVALS.csv`.
 

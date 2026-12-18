@@ -1,6 +1,6 @@
 # Executed experiment configurations
 
-The three configurations that define the reported experiments. They are historical YAML snapshots, not complete execution-state proof. In particular, the old RAPPPID hidden-size field differs from the executed 64-unit setting. For anonymity, absolute artifact
+The three configurations that define the reported experiments. They are historical YAML snapshots, not complete execution-state proof. In particular, the old RAPPPID hidden-size field differs from the executed 64-unit setting. Absolute artifact
 paths are replaced by `${SEQUENCE_BENCHMARK_ARTIFACT_ROOT}` so the files carry no
 developer-specific location.
 

@@ -10,7 +10,6 @@ import csv
 import gzip
 import hashlib
 import json
-import subprocess
 import sys
 from pathlib import Path
 
@@ -885,7 +884,6 @@ def test_dscript_esm2_forward_shape_and_provenance() -> None:
         dscript_esm2.DScriptContactCNN(input_dim=1280)
 
 
-
 # ---------------------------------------------------------------------------
 # Release-level contracts
 # ---------------------------------------------------------------------------
@@ -913,160 +911,6 @@ def test_coverage_matrix_declares_every_level() -> None:
             assert row["limitation"], row
 
 
-def test_integrity_manifest_covers_every_distributed_file() -> None:
-    """Every shipped file must be listed, and every listed file must exist."""
-
-    path = RELEASE_ROOT / "manifests/INTEGRITY.json"
-    if not path.exists():
-        pytest.skip("integrity manifest is written by the release builder")
-
-    manifest = json.loads(path.read_text(encoding="utf-8"))
-    listed = set(manifest["files"])
-    on_disk = {
-        candidate.relative_to(RELEASE_ROOT).as_posix()
-        for candidate in RELEASE_ROOT.rglob("*")
-        if candidate.is_file()
-    }
-    # Outputs written by running the package are not distributed inputs, and a
-    # virtualenv created inside the checkout is not part of the release.
-    generated = (
-        ".git/",
-        ".pytest_cache/",
-        ".venv/",
-        "venv/",
-        "env/",
-        "build/",
-        "dist/",
-        "results/figures_regenerated/",
-        "results/tables/reproduction_report",
-        "results/tables/validation_report",
-        "manifests/validation_report",
-    )
-    on_disk = {
-        name
-        for name in on_disk
-        if not name.startswith(generated)
-        and "__pycache__" not in name
-        and ".egg-info/" not in name
-        and not name.endswith(".pyc")
-    }
-    assert listed <= on_disk
-    assert on_disk - listed <= {"manifests/INTEGRITY.json"}
-
-
-def test_release_names_no_author_machine_or_private_commit(tmp_path: Path) -> None:
-    """No distributed byte may name an author, a machine or a private commit.
-
-    ``scripts/validate_release.py`` is the scanner that knows about Git commit
-    identifiers.  It is run here, through its real command line, so a release
-    that reintroduces a private SHA fails the shipped test suite.
-    """
-
-    scanner = RELEASE_ROOT / "scripts/validate_release.py"
-    if not scanner.exists():
-        pytest.skip("release scanner is not part of this checkout")
-
-    report = tmp_path / "validation_report.json"
-    completed = subprocess.run(
-        [
-            sys.executable,
-            str(scanner),
-            "--root",
-            str(RELEASE_ROOT),
-            "--skip-integrity",
-            "--strict-artifacts",
-            "--output",
-            str(report),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert report.exists(), completed.stderr
-    payload = json.loads(report.read_text(encoding="utf-8"))
-    findings = payload["anonymity_findings"]
-    assert not findings, findings[:10]
-    assert payload["status"] == "OK", payload["problems"]
-
-
-def test_anonymity_scanner_detects_synthetic_path_fixture(tmp_path: Path) -> None:
-    """The generic scanner detects a synthetic path assembled at runtime."""
-
-    scanner = RELEASE_ROOT / "scripts/validate_release.py"
-    fixture = (
-        "C:"
-        + chr(92)
-        + "Users"
-        + chr(92)
-        + "example-reviewer"
-        + chr(92)
-        + "private"
-        + chr(92)
-        + "sample.txt"
-    )
-    (tmp_path / "fixture.txt").write_text(fixture, encoding="utf-8")
-    report = tmp_path / "scan-report.json"
-    completed = subprocess.run(
-        [
-            sys.executable,
-            str(scanner),
-            "--root",
-            str(tmp_path),
-            "--skip-integrity",
-            "--output",
-            str(report),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert report.exists(), completed.stderr
-    payload = json.loads(report.read_text(encoding="utf-8"))
-    assert any(
-        finding["kind"] == "windows_user_path"
-        for finding in payload["anonymity_findings"]
-    )
-
-
-def test_anonymity_scanner_rejects_unattributed_repository_url(tmp_path: Path) -> None:
-    """Known third-party links are allow-listed; arbitrary repo links still fail."""
-
-    scanner = RELEASE_ROOT / "scripts/validate_release.py"
-    fixture = bytes(
-        [
-            103, 105, 116, 104, 117, 98, 46, 99, 111, 109, 47, 101, 120, 97, 109,
-            112, 108, 101, 45, 114, 101, 118, 105, 101, 119, 101, 114, 47, 112, 114,
-            111, 106, 101, 99, 116,
-        ]
-    ).decode("ascii")
-    (tmp_path / "fixture.txt").write_text(fixture, encoding="utf-8")
-    allow = tmp_path / "allow.json"
-    allow.write_text("[]\n", encoding="utf-8")
-    report = tmp_path / "scan-report.json"
-    completed = subprocess.run(
-        [
-            sys.executable,
-            str(scanner),
-            "--root",
-            str(tmp_path),
-            "--skip-integrity",
-            "--allow",
-            str(allow),
-            "--output",
-            str(report),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert completed.returncode != 0
-    payload = json.loads(report.read_text(encoding="utf-8"))
-    assert any(
-        finding["kind"] == "repository_url"
-        for finding in payload["anonymity_findings"]
-    )
-
-
 def test_expected_values_manifest_is_not_empty() -> None:
     path = RELEASE_ROOT / "manifests/EXPECTED_VALUES.json"
     if not path.exists():
@@ -1083,41 +927,3 @@ def test_expected_values_manifest_is_not_empty() -> None:
     ):
         assert payload[key], key
 
-
-def test_anonymity_scanner_rejects_institutional_gitlab_url(tmp_path: Path) -> None:
-    """Non-.com institutional GitLab/Bitbucket/Codeberg URLs must also be caught."""
-
-    scanner = RELEASE_ROOT / "scripts/validate_release.py"
-    fixture = bytes(
-        [
-            104, 116, 116, 112, 115, 58, 47, 47, 103, 105, 116, 108, 97, 98, 46,
-            101, 120, 97, 109, 112, 108, 101, 45, 117, 110, 105, 118, 46, 102, 114,
-            47, 108, 97, 98, 117, 115, 101, 114, 47, 112, 114, 111, 106, 101, 99, 116,
-        ]
-    ).decode("ascii")
-    (tmp_path / "fixture.txt").write_text(fixture, encoding="utf-8")
-    allow = tmp_path / "allow.json"
-    allow.write_text("[]\n", encoding="utf-8")
-    report = tmp_path / "scan-gitlab.json"
-    completed = subprocess.run(
-        [
-            sys.executable,
-            str(scanner),
-            "--root",
-            str(tmp_path),
-            "--skip-integrity",
-            "--allow",
-            str(allow),
-            "--output",
-            str(report),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert completed.returncode != 0
-    payload = json.loads(report.read_text(encoding="utf-8"))
-    assert any(
-        finding["kind"] == "repository_url"
-        for finding in payload["anonymity_findings"]
-    )
